@@ -1,0 +1,36 @@
+# OS dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Loglar
+*.log
+npm-debug.log*
+
+# Node modülleri (varsa)
+node_modules/
+
+# Build çıktıları (varsa)
+dist/
+build/
+
+# Geçici dosyalar
+*.tmp
+*.temp
+*.bak
+
+# Kullanıcının kendi anahtarları (yanlışlıkla commit edilmesin)
+*.pem
+*.key
+private-key*.txt
+*-package.json
+!package.json

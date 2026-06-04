@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AES Anahtarını Çöz | Key Locker</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Key Locker</span>
+          <span class="brand-tag">v1.1</span>
+        </span>
+      </a>
+      <button class="nav-toggle" aria-label="Menüyü aç/kapat">☰</button>
+      <div class="nav-links">
+        <a href="generate-keys.html">Anahtar Üret</a>
+        <a href="encrypt.html">Şifrele</a>
+        <a class="active" href="decrypt.html">Çöz</a>
+        <a href="about.html">Hakkında</a>
+      </div>
+      <div class="nav-right">
+        <button class="theme-toggle" aria-label="Tema değiştir">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-title">
+      <p class="eyebrow">Adım 3 / 3</p>
+      <h1>Şifrelenmiş AES Anahtarını Çöz</h1>
+      <p>Şifreleme paketini veya Base64 formatındaki şifreli AES anahtarını gir. Sistem doğru private key ile çözmeyi dener.</p>
+    </section>
+
+    <section class="panel">
+      <form id="decryptForm">
+        <div class="form-row">
+          <label for="encryptedInput">Şifreleme Paketi veya Şifreli AES Anahtarı</label>
+          <textarea id="encryptedInput" class="code-area large" placeholder='{ "encryptedKeys": [...] } veya Base64 çıktı' required></textarea>
+        </div>
+        <div id="package-drop" class="drop-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Paket dosyasını (.json / .txt) buraya sürükle veya <strong>tıkla</strong></span>
+        </div>
+
+        <div class="form-row">
+          <label for="privateKeyInput">RSA Private Key (PEM)</label>
+          <textarea id="privateKeyInput" class="code-area" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----" required></textarea>
+        </div>
+        <div id="private-drop" class="drop-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Private key (.pem / .txt) dosyasını buraya sürükle veya <strong>tıkla</strong></span>
+        </div>
+        <div id="privateKeyFp" class="fingerprint hidden" style="margin-top: -8px; margin-bottom: 16px;"></div>
+
+        <div class="inline-actions form-actions">
+          <button class="btn primary" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            <span>AES Anahtarını Çöz</span>
+          </button>
+          <button id="clearDecryptBtn" class="btn ghost" type="button">Temizle</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="decryptResultPanel" class="panel hidden">
+      <div class="panel-header">
+        <h2>Çözüm Sonucu <span class="badge">AES Anahtarı</span></h2>
+        <button class="btn small ghost" data-copy="decryptedOutput">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Kopyala
+        </button>
+      </div>
+      <textarea id="decryptedOutput" class="text-area result-area" readonly></textarea>
+      <div id="decryptDetails" class="result-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="left">Private key sadece çözme ekranında kullanılır. Tarayıcı dışına çıkmaz.</div>
+    <div class="right">
+      <span>Web Crypto API</span>
+    </div>
+  </footer>
+
+  <script src="js/nav.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/crypto-utils.js"></script>
+  <script src="js/decrypt.js"></script>
+</body>
+</html>

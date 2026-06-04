@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSA AES Key Locker — Asimetrik Anahtar Paylaşımı</title>
+  <meta name="description" content="RSA-OAEP + SHA-256 ile AES anahtarlarını güvenli şekilde şifreleyen, tamamen tarayıcıda çalışan açık kaynak araç." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Key Locker</span>
+          <span class="brand-tag">v1.1</span>
+        </span>
+      </a>
+      <button class="nav-toggle" aria-label="Menüyü aç/kapat">☰</button>
+      <div class="nav-links">
+        <a href="generate-keys.html">Anahtar Üret</a>
+        <a href="encrypt.html">Şifrele</a>
+        <a href="decrypt.html">Çöz</a>
+        <a href="about.html">Hakkında</a>
+      </div>
+      <div class="nav-right">
+        <button class="theme-toggle" aria-label="Tema değiştir" title="Tema değiştir">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">RSA-OAEP / SHA-256 / Web Crypto</p>
+        <h1>AES anahtarlarını <span class="highlight">private key</span> paylaşmadan dağıt.</h1>
+        <p class="hero-text">
+          Aynı AES anahtarı her alıcının RSA public key'i ile ayrı ayrı şifrelenir.
+          Yalnızca doğru private key'e sahip kişi kendi paketini çözebilir. Tüm işlem tarayıcıda yapılır — anahtarlarınız ağa çıkmaz.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="encrypt.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            AES Anahtarı Şifrele
+          </a>
+          <a class="btn ghost" href="generate-keys.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            RSA Anahtarı Üret
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h2>Akış</h2>
+        <ol class="flow-list">
+          <li>Alıcı RSA public / private key çifti üretir.</li>
+          <li>Public key gönderici ile paylaşılır.</li>
+          <li>Gönderici AES anahtarını her public key ile şifreler.</li>
+          <li>Alıcı kendi private key'i ile AES anahtarını çözer.</li>
+        </ol>
+        <div class="info-box" style="margin-top: auto;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Private key hiçbir zaman ağa veya 3. tarafa aktarılmaz.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-grid">
+      <article class="feature-card">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </div>
+        <h3>RSA Anahtar Üretimi</h3>
+        <p>2048, 3072 veya 4096 bit RSA anahtar çiftleri. PEM formatı, SHA-256 fingerprint ile birlikte indirilebilir.</p>
+        <a class="card-link" href="generate-keys.html">Anahtar üret
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </article>
+
+      <article class="feature-card">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Çoklu Alıcı Şifreleme</h3>
+        <p>Aynı AES anahtarı birden fazla alıcının public key'i ile ayrı ayrı şifrelenir. JSON paket olarak dışa aktarılabilir.</p>
+        <a class="card-link" href="encrypt.html">Şifrelemeye geç
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </article>
+
+      <article class="feature-card">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        </div>
+        <h3>Private Key ile Çözme</h3>
+        <p>Şifrelenmiş AES anahtarı yalnızca doğru RSA private key ile çözülebilir. Otomatik paket algılama desteklenir.</p>
+        <a class="card-link" href="decrypt.html">Çözme ekranı
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="left">İşlemler tamamen tarayıcıda yürütülür. Sunucuya hiçbir veri gönderilmez.</div>
+    <div class="right">
+      <span>Web Crypto API</span>
+      <span>•</span>
+      <span>RSA-OAEP + SHA-256</span>
+    </div>
+  </footer>
+
+  <script src="js/nav.js"></script>
+  <script src="js/toast.js"></script>
+</body>
+</html>
